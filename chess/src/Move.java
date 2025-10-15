@@ -1,8 +1,10 @@
 public class Move {
+    public int color(Piece p) {
+        return (p.getColor() == 'w' ? 0 : 1);
+    }
     public boolean pawn(Piece p, int i, int j, Object[][][] board) {
         int c = (p.getColor() == 'w' ? 0 : 1);
         int curi = p.getPosition()[0], curj = p.getPosition()[1];
-        System.out.println("checking: " + curi + " " + curj + " " + i + " " + j);
         if(curj != j) {
             if(!((Boolean) board[i][j][0])) return false;
             if(c == 0) {
@@ -55,19 +57,80 @@ public class Move {
         }
         return false;
     }
-    public boolean rook(Piece p, int i, int j, Object[][] board) {
+    public boolean rook(Piece p, int i, int j, Object[][][] board) {
+        int c = (p.getColor() == 'w' ? 0 : 1);
+        int curi = p.getPosition()[0], curj = p.getPosition()[1];
+        if(i == curi) {
+           if(curj > j) {
+               for(int k = j + 1; k < curj; k++) {
+                   if((Boolean) board[i][k][0]) return false;
+               }
+           } else if(j > curj) {
+                for(int k = curj + 1; k < j; k++) {
+                    if((Boolean) board[i][k][0]) return false;
+                }
+           } else return false;
+            if((Boolean) board[i][j][0]) {
+                if(color((Piece) board[i][j][1]) != c) {
+                    p.setPosition(new int[]{i, j});
+                    board[i][j][1] = p;
+                    board[curi][curj][0] = false;
+                    return true;
+                }
+            } else {
+                p.setPosition(new int[]{i, j});
+                board[i][j][1] = p;
+                board[i][j][0] = true;
+                board[curi][curj][0] = false;
+                return true;
+            }
+           return false;
+        } else if(j == curj) {
+            if(curi > i) {
+                for(int k = i + 1; k < curi; k++) {
+                    if((Boolean) board[k][j][0]) return false;
+                }
+            } else if(i > curi) {
+                for(int k = curi + 1; k < i; k++) {
+                    if((Boolean) board[k][j][0]) return false;
+                }
+            } else return false;
+            if((Boolean) board[i][j][0]) {
+                if(color((Piece) board[i][j][1]) != c) {
+                    p.setPosition(new int[]{i, j});
+                    board[i][j][1] = p;
+                    board[curi][curj][0] = false;
+                    return true;
+                }
+            } else {
+                p.setPosition(new int[]{i, j});
+                board[i][j][1] = p;
+                board[i][j][0] = true;
+                board[curi][curj][0] = false;
+                return true;
+            }
+            return false;
+        }
         return false;
     }
     public boolean knight(Piece p, int i, int j, Object[][] board) {
+        int c = (p.getColor() == 'w' ? 0 : 1);
+        int curi = p.getPosition()[0], curj = p.getPosition()[1];
         return false;
     }
     public boolean bishop(Piece p, int i, int j, Object[][] board) {
+        int c = (p.getColor() == 'w' ? 0 : 1);
+        int curi = p.getPosition()[0], curj = p.getPosition()[1];
         return false;
     }
     public boolean queen(Piece p, int i, int j, Object[][] board) {
+        int c = (p.getColor() == 'w' ? 0 : 1);
+        int curi = p.getPosition()[0], curj = p.getPosition()[1];
         return false;
     }
     public boolean king(Piece p, int i, int j, Object[][] board) {
+        int c = (p.getColor() == 'w' ? 0 : 1);
+        int curi = p.getPosition()[0], curj = p.getPosition()[1];
         return false;
     }
 }

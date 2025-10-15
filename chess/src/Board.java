@@ -20,22 +20,22 @@ public class Board {
         }
         // black pieces
         board[1][1][1] = new Piece('b', 'R', 1, 1);
-        board[1][2][1] = new Piece('b', 'k', 1, 1);
-        board[1][3][1] = new Piece('b', 'B', 1, 1);
-        board[1][4][1] = new Piece('b', 'Q', 1, 1);
-        board[1][5][1] = new Piece('b', 'K', 1, 1);
-        board[1][6][1] = new Piece('b', 'B', 1, 1);
-        board[1][7][1] = new Piece('b', 'k', 1, 1);
-        board[1][8][1] = new Piece('b', 'R', 1, 1);
+        board[1][2][1] = new Piece('b', 'k', 1, 2);
+        board[1][3][1] = new Piece('b', 'B', 1, 3);
+        board[1][4][1] = new Piece('b', 'Q', 1, 4);
+        board[1][5][1] = new Piece('b', 'K', 1, 5);
+        board[1][6][1] = new Piece('b', 'B', 1, 6);
+        board[1][7][1] = new Piece('b', 'k', 1, 7);
+        board[1][8][1] = new Piece('b', 'R', 1, 8);
         // white pieces
-        board[8][1][1] = new Piece('w', 'R', 1, 1);
-        board[8][2][1] = new Piece('w', 'k', 1, 1);
-        board[8][3][1] = new Piece('w', 'B', 1, 1);
-        board[8][4][1] = new Piece('w', 'Q', 1, 1);
-        board[8][5][1] = new Piece('w', 'K', 1, 1);
-        board[8][6][1] = new Piece('w', 'B', 1, 1);
-        board[8][7][1] = new Piece('w', 'k', 1, 1);
-        board[8][8][1] = new Piece('w', 'R', 1, 1);
+        board[8][1][1] = new Piece('w', 'R', 8, 1);
+        board[8][2][1] = new Piece('w', 'k', 8, 2);
+        board[8][3][1] = new Piece('w', 'B', 8, 3);
+        board[8][4][1] = new Piece('w', 'Q', 8, 4);
+        board[8][5][1] = new Piece('w', 'K', 8, 5);
+        board[8][6][1] = new Piece('w', 'B', 8, 6);
+        board[8][7][1] = new Piece('w', 'k', 8, 7);
+        board[8][8][1] = new Piece('w', 'R', 8, 8);
         for(int i = 3; i <= 6; i++) {
             for(int j = 1; j <= n; j++) {
                 board[i][j][0] = false;
@@ -73,15 +73,22 @@ public class Board {
     public boolean move(int i, int j, int[] want) {
         Piece p = (Piece) board[i][j][1];
         Move m = new Move();
-        return switch (p.getName()) {
-            case 'P' -> m.pawn(p, want[0], want[1], this.board);
-            case 'R' -> m.rook(p, want[0], want[1], this.board);
-            case 'k' -> m.knight(p, want[0], want[1], this.board);
-            case 'B' -> m.bishop(p, want[0], want[1], this.board);
-            case 'Q' -> m.queen(p, want[0], want[1], this.board);
-            case 'K' -> m.king(p, want[0], want[1], this.board);
-            default -> false;
-        };
+        switch (p.getName()) {
+            case 'P':
+                return m.pawn(p, want[0], want[1], this.board);
+            case 'R':
+                return m.rook(p, want[0], want[1], this.board);
+            case 'k':
+                return m.knight(p, want[0], want[1], this.board);
+            case 'B':
+                return m.bishop(p, want[0], want[1], this.board);
+            case 'Q':
+                return m.queen(p, want[0], want[1], this.board);
+            case 'K':
+                return m.king(p, want[0], want[1], this.board);
+            default:
+                return false;
+        }
     }
     public boolean staleMate() {
         return false;
