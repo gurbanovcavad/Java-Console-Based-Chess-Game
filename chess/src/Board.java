@@ -73,6 +73,7 @@ public class Board {
     public boolean move(int i, int j, int[] want) {
         Piece p = (Piece) board[i][j][1];
         Move m = new Move();
+        System.out.println(p.getName());
         switch (p.getName()) {
             case 'P':
                 return m.pawn(p, want[0], want[1], this.board);

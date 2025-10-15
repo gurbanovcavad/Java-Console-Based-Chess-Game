@@ -9,27 +9,27 @@ public class Main {
         while(s == 1) {
             b.print();
             if(turn == 0) {
-                System.out.println("White's turn");
+                System.out.println("White's turn: ");
                 turn = 1;
             } else {
-                System.out.println("Black's turn");
+                System.out.println("Black's turn: ");
                 turn = 0;
             }
-            System.out.print("Enter the position of the piece that you want to move: ");
+            System.out.print("1) Enter the position of the piece that you want to move: ");
             int cur, go;
             cur = scan.nextInt();
             System.out.println();
             while(!b.check((turn == 0 ? 1 : 0), cur / 10, cur % 10)) {
-                System.out.println("Invalid input");
+                System.out.println("Invalid input for 1");
                 System.out.print("Please enter a valid input: ");
                 cur = scan.nextInt();
                 System.out.println();
             }
-            System.out.print("Enter the position of the square that you want to move this piece to: ");
+            System.out.print("2) Enter the position of the square that you want to move this piece to: ");
             go = scan.nextInt();
             System.out.println();
             while(!b.move(cur / 10, cur % 10, new int[]{go / 10, go % 10})) {
-                System.out.println("Invalid input");
+                System.out.println("Invalid input for 2");
                 System.out.print("Please enter a valid input: ");
                 go = scan.nextInt();
                 System.out.println();
