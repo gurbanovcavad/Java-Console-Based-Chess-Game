@@ -10,12 +10,14 @@ public class Move {
             if(c == 0) {
                 if(j != curj + 1 || i != curi - 1) return false;
                 p.setPosition(new int[]{i, j});
+                ((Piece) board[i][j][1]).setDead(true);
                 board[i][j][1] = p;
                 board[curi][curj][0] = false;
                 return true;
             }
             if(j != curj - 1 || i != curi + 1) return false;
             p.setPosition(new int[]{i, j});
+            ((Piece) board[i][j][1]).setDead(true);
             board[i][j][1] = p;
             board[curi][curj][0] = false;
             return true;
@@ -73,6 +75,7 @@ public class Move {
             if((Boolean) board[i][j][0]) {
                 if(color((Piece) board[i][j][1]) == c) return false;
                 p.setPosition(new int[]{i, j});
+                ((Piece) board[i][j][1]).setDead(true);
                 board[i][j][1] = p;
                 board[curi][curj][0] = false;
                 return true;
@@ -96,6 +99,7 @@ public class Move {
             if((Boolean) board[i][j][0]) {
                 if(color((Piece) board[i][j][1]) == c) return false;
                 p.setPosition(new int[]{i, j});
+                ((Piece) board[i][j][1]).setDead(true);
                 board[i][j][1] = p;
                 board[curi][curj][0] = false;
                 return true;
@@ -112,11 +116,11 @@ public class Move {
     public boolean knight(Piece p, int i, int j, Object[][][] board) {
         int c = (p.getColor() == 'w' ? 0 : 1);
         int curi = p.getPosition()[0], curj = p.getPosition()[1];
-        System.out.println("Checking: " + curi + " " + curj + " " + i + " " + j);
         if(Math.abs(curi - i) == 2) {
             if(Math.abs(curj - j) == 1) {
                 if((Boolean) board[i][j][0]) {
                     if(color((Piece) board[i][j][1]) == c) return false;
+                    ((Piece) board[i][j][1]).setDead(true);
                     board[i][j][1] = p;
                     board[curi][curj][0] = false;
                     p.setPosition(new int[]{i, j});
@@ -132,6 +136,7 @@ public class Move {
             if(Math.abs(curi - i) == 1) {
                 if((Boolean) board[i][j][0]) {
                     if(color((Piece) board[i][j][1]) == c) return false;
+                    ((Piece) board[i][j][1]).setDead(true);
                     board[curi][curj][0] = false;
                     board[i][j][1] = p;
                     p.setPosition(new int[]{i, j});
