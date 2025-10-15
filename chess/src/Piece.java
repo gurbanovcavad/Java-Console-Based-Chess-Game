@@ -8,13 +8,22 @@ public class Piece {
         this.color = color;
         this.name = name;
     }
+    public char getColor() {
+        return color;
+    }
+    public void setColor(char color) {
+        this.color = color;
+    }
     public char getName() {
         return name;
     }
     public void setShortName(char name) {
         this.name = name;
     }
-    public void move(int i, int j) {
-        Move m = new Move();
+    public int[] getPosition() {
+        return position;
+    }
+    public void setPosition(int[] position) {
+        this.position = position;
     }
 }

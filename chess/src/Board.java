@@ -1,8 +1,11 @@
-import java.util.List;
-
 public class Board {
     private Object[][][] board;
-    private int n = 8;
+    static final String RESET = "\u001B[0m";
+    public static final String BLACK = "\u001B[30m";
+    public static final String WHITE = "\u001B[33m";
+    public final String BLACK_BACKGROUND = "\u001B[40m";
+    public final String WHITE_BACKGROUND = "\u001B[47m";
+    private final int n = 8;
     Board() {
         this.board = new Object[10][10][2];
         for(int i = 1; i <= n; i++) {
@@ -44,8 +47,9 @@ public class Board {
         for(int i = 1; i <= n; i++) {
             System.out.print(i + "  ");
             for(int j = 1; j <= n; j++) {
-                if((Boolean) board[i][j][0] == true) {
-                    System.out.print(((Piece) board[i][j][1]).getName() + " ");
+                if((Boolean) board[i][j][0]) {
+                    Piece p = (Piece) board[i][j][1];
+                    System.out.print((p.getColor() == 'w' ? WHITE+BLACK_BACKGROUND : BLACK+WHITE_BACKGROUND) + p.getName() + RESET + " ");
                 } else {
                     System.out.print("- ");
                 }
@@ -58,8 +62,39 @@ public class Board {
         }
         System.out.println();
     }
-    // check if the move is eligible
-    public boolean check(Piece p, int[][] want) {
-        return true;
+    // check if the player chooses a valid piece
+    public boolean check(int turn, int i, int j) {
+        if(i > 8 || i < 1 || j > 8 || j < 1) return false;
+//        Piece p = (Piece) board[i][j][1];
+//        System.out.println((p.getColor() == 'w' ? WHITE+BLACK_BACKGROUND : BLACK+WHITE_BACKGROUND) + p.getName() + RESET + " ");
+        return (((Boolean) board[i][j][0]) && ((Piece) board[i][j][1]).getColor() == (turn == 0 ? 'w' : 'b'));
+    }
+    // check if the move is ok
+    public boolean move(int i, int j, int[] want) {
+        Piece p = (Piece) board[i][j][1];
+        Move m = new Move();
+        return switch (p.getName()) {
+            case 'P' -> m.pawn(p, want[0], want[1], this.board);
+            case 'R' -> m.rook(p, want[0], want[1], this.board);
+            case 'k' -> m.knight(p, want[0], want[1], this.board);
+            case 'B' -> m.bishop(p, want[0], want[1], this.board);
+            case 'Q' -> m.queen(p, want[0], want[1], this.board);
+            case 'K' -> m.king(p, want[0], want[1], this.board);
+            default -> false;
+        };
+    }
+    public boolean staleMate() {
+        return false;
+    }
+    // 0 -> white, 1 -> black
+    public Object[] mate() {
+        return new Object[]{false, 1};
+    }
+    // 0 -> draw, 2 -> white, 3 -> black, 1 -> the game continues
+    public int gameState() {
+        if(staleMate()) return 0;
+        Object[] a = mate();
+        if((Boolean) a[0]) return ((Integer) a[1] == 0 ? 2 : 3);
+        return 1;
     }
 }
