@@ -120,13 +120,55 @@ public class Board {
         }
         System.out.println();
     }
-    // check if one of the kings is under attack
-    // 0 -> there is no check, 1 -> the white king is under attack, 2 -> the black king is under attack
-    public int updateCheck() {
-        Piece wKing = this.wKing.get(0), bKing = this.bKing.get(0);
-        int[] wk = new int[]{wKing.getPosition()[0], wKing.getPosition()[1]}, bk = new int[]{bKing.getPosition()[0], bKing.getPosition()[1]};
+    public boolean checkPosition(int i, int j) {
+        return (i > 0 && i < 9 && j < 9 && j > 0);
+    }
+    public boolean checkWhite() {
+        Piece wKing = this.wKing.get(0);
+        int[] wk = new int[]{wKing.getPosition()[0], wKing.getPosition()[1]};
         int i = wk[0], j = wk[1];
-        // check for the white king
+        // check the black king
+        if(checkPosition(i - 1, j - 1) && (Boolean) board[i - 1][j - 1][0]) {
+            Piece p = (Piece) board[i - 1][j - 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i - 1, j + 1) && (Boolean) board[i - 1][j + 1][0]) {
+            Piece p = (Piece) board[i - 1][j + 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i - 1, j) && (Boolean) board[i - 1][j][0]) {
+            Piece p = (Piece) board[i - 1][j][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i, j - 1) && (Boolean) board[i][j - 1][0]) {
+            Piece p = (Piece) board[i][j - 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i, j + 1) && (Boolean) board[i][j + 1][0]) {
+            Piece p = (Piece) board[i][j + 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i + 1, j - 1) && (Boolean) board[i + 1][j - 1][0]) {
+            Piece p = (Piece) board[i + 1][j - 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i + 1, j + 1) && (Boolean) board[i + 1][j + 1][0]) {
+            Piece p = (Piece) board[i + 1][j + 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i + 1, j) && (Boolean) board[i + 1][j][0]) {
+            Piece p = (Piece) board[i + 1][j][1];
+            if(p.getColor() == 'b' && p.getName() == 'K') return true;
+        }
+        // check pawn
+        if(checkPosition(i - 1, j - 1) && (Boolean) board[i - 1][j - 1][0]) {
+            Piece p = (Piece) board[i - 1][j - 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'P') return true;
+        }
+        if(i - 1 > 0 && j + 1 < 9 && (Boolean) board[i - 1][j + 1][0]) {
+            Piece p = (Piece) board[i - 1][j + 1][1];
+            if(p.getColor() == 'b' && p.getName() == 'P') return true;
+        }
         // check rook and queen
         int j1 = j, j2 = j;
         while(true) {
@@ -136,7 +178,7 @@ public class Board {
                 if((Boolean) board[i][j1][0]) {
                     Piece p = (Piece) board[i][j1][1];
                     if(p.getColor() == 'b' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                        return 1;
+                        return true;
                     }
                     j1 = -1;
                 }
@@ -145,7 +187,7 @@ public class Board {
                 if((Boolean) board[i][j2][0]) {
                     Piece p = (Piece) board[i][j2][1];
                     if(p.getColor() == 'b' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                        return 1;
+                        return true;
                     }
                     j2 = 9;
                 }
@@ -159,7 +201,7 @@ public class Board {
                 if((Boolean) board[i1][j][0]) {
                     Piece p = (Piece) board[i1][j][1];
                     if(p.getColor() == 'b' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                         return 1;
+                        return true;
                     }
                     i1 = -1;
                 }
@@ -168,7 +210,7 @@ public class Board {
                 if((Boolean) board[i2][j][0]) {
                     Piece p = (Piece) board[i2][j][1];
                     if(p.getColor() == 'b' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                        return 1;
+                        return true;
                     }
                     i2 = 9;
                 }
@@ -185,7 +227,7 @@ public class Board {
                 if((Boolean) board[i][j1][0]) {
                     Piece p = (Piece) board[i][j1][1];
                     if(p.getColor() == 'b' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 1;
+                        return true;
                     }
                     j1 = -1;
                 }
@@ -194,7 +236,7 @@ public class Board {
                 if((Boolean) board[i][j2][0]) {
                     Piece p = (Piece) board[i][j2][1];
                     if(p.getColor() == 'b' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 1;
+                        return true;
                     }
                     j2 = 9;
                 }
@@ -211,7 +253,7 @@ public class Board {
                 if((Boolean) board[i][j1][0]) {
                     Piece p = (Piece) board[i][j1][1];
                     if(p.getColor() == 'b' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 1;
+                        return true;
                     }
                     j1 = -1;
                 }
@@ -220,7 +262,7 @@ public class Board {
                 if((Boolean) board[i][j2][0]) {
                     Piece p = (Piece) board[i][j2][1];
                     if(p.getColor() == 'b' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 1;
+                        return true;
                     }
                     j2 = 9;
                 }
@@ -230,13 +272,59 @@ public class Board {
         for(Piece u: bKnights) {
             if(u.isDead()) continue;
             if(checkKnight(u, wk[0], wk[1])) {
-                return 1;
+                return true;
             }
         }
-        i = bk[0]; j = bk[1];
-        // check for the black king
+        return false;
+    }
+    public boolean checkBlack() {
+        Piece bKing = this.bKing.get(0);
+        int[] bk = new int[]{bKing.getPosition()[0], bKing.getPosition()[1]};
+        int i = bk[0], j = bk[1];
+        // check the white king
+        if(checkPosition(i - 1, j - 1) && (Boolean) board[i - 1][j - 1][0]) {
+            Piece p = (Piece) board[i - 1][j - 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i - 1, j + 1) && (Boolean) board[i - 1][j + 1][0]) {
+            Piece p = (Piece) board[i - 1][j + 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i - 1, j) && (Boolean) board[i - 1][j][0]) {
+            Piece p = (Piece) board[i - 1][j][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i, j - 1) && (Boolean) board[i][j - 1][0]) {
+            Piece p = (Piece) board[i][j - 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i, j + 1) && (Boolean) board[i][j + 1][0]) {
+            Piece p = (Piece) board[i][j + 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i + 1, j - 1) && (Boolean) board[i + 1][j - 1][0]) {
+            Piece p = (Piece) board[i + 1][j - 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i + 1, j + 1) && (Boolean) board[i + 1][j + 1][0]) {
+            Piece p = (Piece) board[i + 1][j + 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        if(checkPosition(i + 1, j) && (Boolean) board[i + 1][j][0]) {
+            Piece p = (Piece) board[i + 1][j][1];
+            if(p.getColor() == 'w' && p.getName() == 'K') return true;
+        }
+        // check pawns
+        if(i + 1 < 9 && j - 1 > 0 && (Boolean) board[i + 1][j - 1][0]) {
+            Piece p = (Piece) board[i + 1][j - 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'P') return true;
+        }
+        if(i + 1 < 9 && j + 1 < 9 && (Boolean) board[i + 1][j + 1][0]) {
+            Piece p = (Piece) board[i + 1][j + 1][1];
+            if(p.getColor() == 'w' && p.getName() == 'P') return true;
+        }
         // check rook and queen
-        j1 = j; j2 = j;
+        int j1 = j, j2 = j;
         while(true) {
             j1--; j2++;
             if(j1 < 1 && j2 > 8) break;
@@ -244,7 +332,7 @@ public class Board {
                 if((Boolean) board[i][j1][0]) {
                     Piece p = (Piece) board[i][j1][1];
                     if(p.getColor() == 'w' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     j1 = -1;
                 }
@@ -253,13 +341,13 @@ public class Board {
                 if((Boolean) board[i][j2][0]) {
                     Piece p = (Piece) board[i][j2][1];
                     if(p.getColor() == 'w' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     j2 = 9;
                 }
             }
         }
-        i1 = i; i2 = i;
+        int i1 = i, i2 = i;
         while(true) {
             i1--; i2++;
             if(i1 < 1 && i2 > 8) break;
@@ -267,7 +355,7 @@ public class Board {
                 if((Boolean) board[i1][j][0]) {
                     Piece p = (Piece) board[i1][j][1];
                     if(p.getColor() == 'w' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     i1 = -1;
                 }
@@ -276,7 +364,7 @@ public class Board {
                 if((Boolean) board[i2][j][0]) {
                     Piece p = (Piece) board[i2][j][1];
                     if(p.getColor() == 'w' && (p.getName() == 'R' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     i2 = 9;
                 }
@@ -293,7 +381,7 @@ public class Board {
                 if((Boolean) board[i][j1][0]) {
                     Piece p = (Piece) board[i][j1][1];
                     if(p.getColor() == 'w' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     j1 = -1;
                 }
@@ -302,7 +390,7 @@ public class Board {
                 if((Boolean) board[i][j2][0]) {
                     Piece p = (Piece) board[i][j2][1];
                     if(p.getColor() == 'w' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     j2 = 9;
                 }
@@ -319,7 +407,7 @@ public class Board {
                 if((Boolean) board[i][j1][0]) {
                     Piece p = (Piece) board[i][j1][1];
                     if(p.getColor() == 'w' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     j1 = -1;
                 }
@@ -328,7 +416,7 @@ public class Board {
                 if((Boolean) board[i][j2][0]) {
                     Piece p = (Piece) board[i][j2][1];
                     if(p.getColor() == 'w' && (p.getName() == 'B' || p.getName() == 'Q')) {
-                        return 2;
+                        return true;
                     }
                     j2 = 9;
                 }
@@ -338,9 +426,16 @@ public class Board {
         for(Piece u: wKnights) {
             if(u.isDead()) continue;
             if(checkKnight(u, bk[0], bk[1])) {
-                return 2;
+                return true;
             }
         }
+        return false;
+    }
+    // check if one of the kings is under attack
+    // 0 -> there is no check, 1 -> the white king is under attack, 2 -> the black king is under attack
+    public int updateCheck() {
+        if(checkWhite()) return 1;
+        if(checkBlack()) return 2;
         return 0;
     }
     // check if the player chooses a valid piece
@@ -360,11 +455,11 @@ public class Board {
         switch (p.getName()) {
             case 'P':
                 temp = m.pawn(this.board);
-                if(updateCheck() == 1 && p.getColor() == 'w') {
+                if(checkWhite() && p.getColor() == 'w') {
                     m.undo(this.board);
                     return false;
                 }
-                if(updateCheck() == 2 && p.getColor() == 'b') {
+                if(checkBlack() && p.getColor() == 'b') {
                     m.undo(this.board);
                     return false;
                 }
@@ -372,11 +467,11 @@ public class Board {
                 return temp;
             case 'R':
                 temp = m.rook(this.board);
-                if(updateCheck() == 1 && p.getColor() == 'w') {
+                if(checkWhite()&& p.getColor() == 'w') {
                     m.undo(this.board);
                     return false;
                 }
-                if(updateCheck() == 2 && p.getColor() == 'b') {
+                if(checkBlack() && p.getColor() == 'b') {
                     m.undo(this.board);
                     return false;
                 }
@@ -384,11 +479,11 @@ public class Board {
                 return temp;
             case 'k':
                 temp =  m.knight(this.board);
-                if(updateCheck() == 1 && p.getColor() == 'w') {
+                if(checkWhite() && p.getColor() == 'w') {
                     m.undo(this.board);
                     return false;
                 }
-                if(updateCheck() == 2 && p.getColor() == 'b') {
+                if(checkBlack() && p.getColor() == 'b') {
                     m.undo(this.board);
                     return false;
                 }
@@ -396,11 +491,11 @@ public class Board {
                 return temp;
             case 'B':
                 temp = m.bishop(this.board);
-                if(updateCheck() == 1 && p.getColor() == 'w') {
+                if(checkWhite() && p.getColor() == 'w') {
                     m.undo(this.board);
                     return false;
                 }
-                if(updateCheck() == 2 && p.getColor() == 'b') {
+                if(checkBlack() && p.getColor() == 'b') {
                     m.undo(this.board);
                     return false;
                 }
@@ -408,11 +503,11 @@ public class Board {
                 return temp;
             case 'Q':
                 temp = m.queen(this.board);
-                if(updateCheck() == 1 && p.getColor() == 'w') {
+                if(checkWhite() && p.getColor() == 'w') {
                     m.undo(this.board);
                     return false;
                 }
-                if(updateCheck() == 2 && p.getColor() == 'b') {
+                if(checkBlack() && p.getColor() == 'b') {
                     m.undo(this.board);
                     return false;
                 }
@@ -420,11 +515,11 @@ public class Board {
                 return temp;
             case 'K':
                 temp = m.king(this.board);
-                if(updateCheck() == 1 && p.getColor() == 'w') {
+                if(checkWhite() && p.getColor() == 'w') {
                     m.undo(this.board);
                     return false;
                 }
-                if(updateCheck() == 2 && p.getColor() == 'b') {
+                if(checkBlack() && p.getColor() == 'b') {
                     m.undo(this.board);
                     return false;
                 }
