@@ -34,7 +34,8 @@ public class Main {
                 go = scan.nextInt();
                 System.out.println();
             }
-            System.out.println(b.updateCheck());
+            b.setCh(b.updateCheck());
+            System.out.println(b.getCh());
             s = b.gameState();
             if(s == 2) System.out.println("White wins");
             else if(s == 3) System.out.println("Black wins");

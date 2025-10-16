@@ -5,15 +5,17 @@ import java.util.List;
 public class Board {
     private Object[][][] board;
     private List<Piece> wKnights, bKnights, wKing, bKing, wBishops, bBishops, wQueen, bQueen, wRooks, bRooks, wPawns, bPawns;
+    public List<Move> moves;
     // 0 -> there is no check, 1 -> the white king is under attack, 2 -> the black king is under attack
-    public int ch = 0;
-    static final String RESET = "\u001B[0m";
-    public static final String BLACK = "\u001B[30m";
-    public static final String WHITE = "\u001B[37m";
-    public final String BLACK_BACKGROUND = "\u001B[40m";
-    public final String WHITE_BACKGROUND = "\u001B[47m";
+    private int ch = 0;
+    final String RESET = "\u001B[0m";
+    final String BLACK = "\u001B[30m";
+    final String WHITE = "\u001B[37m";
+    final String BLACK_BACKGROUND = "\u001B[40m";
+    final String WHITE_BACKGROUND = "\u001B[47m";
     private final int n = 8;
     Board() {
+        moves = new ArrayList<>();
         wKnights = new ArrayList<>();
         bKnights = new ArrayList<>();
         wKing = new ArrayList<>();
@@ -119,6 +121,7 @@ public class Board {
         System.out.println();
     }
     // check if one of the kings is under attack
+    // 0 -> there is no check, 1 -> the white king is under attack, 2 -> the black king is under attack
     public int updateCheck() {
         Piece wKing = this.wKing.get(0), bKing = this.bKing.get(0);
         int[] wk = new int[]{wKing.getPosition()[0], wKing.getPosition()[1]}, bk = new int[]{bKing.getPosition()[0], bKing.getPosition()[1]};
@@ -280,7 +283,7 @@ public class Board {
             }
         }
         // check bishop and queen
-        j1 = j2 = wk[1];
+        j1 = j2 = bk[1];
         while(true) {
             i--;
             if(i < 1) break;
@@ -305,8 +308,8 @@ public class Board {
                 }
             }
         }
-        i = wk[0];
-        j1 = j2 = wk[1];
+        i = bk[0];
+        j1 = j2 = bk[1];
         while(true) {
             i++;
             if(i > 8) break;
@@ -342,31 +345,93 @@ public class Board {
     }
     // check if the player chooses a valid piece
     public boolean check(int turn, int i, int j) {
+        if(!((Boolean) board[i][j][0])) return false;
         Piece p = (Piece) board[i][j][1];
         if(i > 8 || i < 1 || j > 8 || j < 1) return false;
         if(ch == 1 && (p.getColor() == 'b' || p.getName() != 'K')) return false;
         if(ch == 2 && (p.getColor() == 'w' || p.getName() != 'K')) return false;
-        return (((Boolean) board[i][j][0]) && (p.getColor() == (turn == 0 ? 'w' : 'b')));
+        return p.getColor() == (turn == 0 ? 'w' : 'b');
     }
     // check if the move is ok
     public boolean move(int i, int j, int[] want) {
         Piece p = (Piece) board[i][j][1];
-        Move m = new Move();
+        Move m = new Move(p, want[0], want[1]);
+        boolean temp = false;
         switch (p.getName()) {
             case 'P':
-                return m.pawn(p, want[0], want[1], this.board);
+                temp = m.pawn(this.board);
+                if(updateCheck() == 1 && p.getColor() == 'w') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(updateCheck() == 2 && p.getColor() == 'b') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(temp) moves.add(m);
+                return temp;
             case 'R':
-                return m.rook(p, want[0], want[1], this.board);
+                temp = m.rook(this.board);
+                if(updateCheck() == 1 && p.getColor() == 'w') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(updateCheck() == 2 && p.getColor() == 'b') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(temp) moves.add(m);
+                return temp;
             case 'k':
-                return m.knight(p, want[0], want[1], this.board);
+                temp =  m.knight(this.board);
+                if(updateCheck() == 1 && p.getColor() == 'w') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(updateCheck() == 2 && p.getColor() == 'b') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(temp) moves.add(m);
+                return temp;
             case 'B':
-                return m.bishop(p, want[0], want[1], this.board);
+                temp = m.bishop(this.board);
+                if(updateCheck() == 1 && p.getColor() == 'w') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(updateCheck() == 2 && p.getColor() == 'b') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(temp) moves.add(m);
+                return temp;
             case 'Q':
-                return m.queen(p, want[0], want[1], this.board);
+                temp = m.queen(this.board);
+                if(updateCheck() == 1 && p.getColor() == 'w') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(updateCheck() == 2 && p.getColor() == 'b') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(temp) moves.add(m);
+                return temp;
             case 'K':
-                return m.king(p, want[0], want[1], this.board);
+                temp = m.king(this.board);
+                if(updateCheck() == 1 && p.getColor() == 'w') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(updateCheck() == 2 && p.getColor() == 'b') {
+                    m.undo(this.board);
+                    return false;
+                }
+                if(temp) moves.add(m);
+                return temp;
             default:
-                return false;
+                return temp;
         }
     }
     public boolean staleMate() {
@@ -378,9 +443,17 @@ public class Board {
     }
     // 0 -> draw, 2 -> white, 3 -> black, 1 -> the game continues
     public int gameState() {
-        if(staleMate()) return 0;
-        Object[] a = mate();
-        if((Boolean) a[0]) return ((Integer) a[1] == 0 ? 2 : 3);
+        if(ch == 0 && staleMate()) return 0;
+        if(ch != 0) {
+            Object[] a = mate();
+            if((Boolean) a[0]) return ((Integer) a[1] == 0 ? 2 : 3);
+        }
         return 1;
+    }
+    public int getCh() {
+        return ch;
+    }
+    public void setCh(int ch) {
+        this.ch = ch;
     }
 }
