@@ -206,8 +206,8 @@ public class Move {
         return false;
     }
     public boolean queen(Piece p, int i, int j, Object[][][] board) {
-        int c = (p.getColor() == 'w' ? 0 : 1);
-        int curi = p.getPosition()[0], curj = p.getPosition()[1];
+        if(this.rook(p, i, j, board)) return true;
+        if(this.bishop(p, i, j, board)) return true;
         return false;
     }
     public boolean king(Piece p, int i, int j, Object[][][] board) {
