@@ -39,7 +39,7 @@ public class Main {
             s = b.gameState();
             if(s == 2) System.out.println("White wins");
             else if(s == 3) System.out.println("Black wins");
-            else System.out.println("Draw");
+            else if(s == 0) System.out.println("Draw");
         }
     }
 }

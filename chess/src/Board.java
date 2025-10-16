@@ -4,7 +4,7 @@ import java.util.List;
 
 public class Board {
     private Object[][][] board;
-    private List<Piece> wKnights, bKnights, wKing, bKing, wBishops, bBishops, wQueen, bQueen, wRooks, bRooks, wPawns, bPawns;
+    private List<Piece> pieces, wKnights, bKnights, wKing, bKing, wBishops, bBishops, wQueen, bQueen, wRooks, bRooks, wPawns, bPawns;
     public List<Move> moves;
     // 0 -> there is no check, 1 -> the white king is under attack, 2 -> the black king is under attack
     private int ch = 0;
@@ -15,6 +15,7 @@ public class Board {
     final String WHITE_BACKGROUND = "\u001B[47m";
     private final int n = 8;
     Board() {
+        pieces = new ArrayList<>();
         moves = new ArrayList<>();
         wKnights = new ArrayList<>();
         bKnights = new ArrayList<>();
@@ -33,9 +34,11 @@ public class Board {
             board[2][i][0] = true;
             board[2][i][1] = new Piece('b', 'P', 2, i);
             bPawns.add((Piece) board[2][i][1]);
+            pieces.add((Piece) board[2][i][1]);
             board[7][i][0] = true;
             board[7][i][1] = new Piece('w', 'P', 7, i);
             wPawns.add((Piece) board[7][i][1]);
+            pieces.add((Piece) board[7][i][1]);
         }
         for(int i = 1; i <= n; i++) {
             board[1][i][0] = true;
@@ -44,37 +47,53 @@ public class Board {
         // black pieces
         board[1][1][1] = new Piece('b', 'R', 1, 1);
         bRooks.add((Piece) board[1][1][1]);
+        pieces.add((Piece) board[1][1][1]);
         board[1][2][1] = new Piece('b', 'k', 1, 2);
         bKnights.add((Piece) board[1][2][1]);
+        pieces.add((Piece) board[1][2][1]);
         board[1][3][1] = new Piece('b', 'B', 1, 3);
         bBishops.add((Piece) board[1][3][1]);
+        pieces.add((Piece) board[1][3][1]);
         board[1][4][1] = new Piece('b', 'Q', 1, 4);
         bQueen.add((Piece) board[1][4][1]);
+        pieces.add((Piece) board[1][4][1]);
         board[1][5][1] = new Piece('b', 'K', 1, 5);
         bKing.add((Piece) board[1][5][1]);
+        pieces.add((Piece) board[1][5][1]);
         board[1][6][1] = new Piece('b', 'B', 1, 6);
         bBishops.add((Piece) board[1][6][1]);
+        pieces.add((Piece) board[1][6][1]);
         board[1][7][1] = new Piece('b', 'k', 1, 7);
         bKnights.add((Piece) board[1][7][1]);
+        pieces.add((Piece) board[1][7][1]);
         board[1][8][1] = new Piece('b', 'R', 1, 8);
         bRooks.add((Piece) board[1][8][1]);
+        pieces.add((Piece) board[1][8][1]);
         // white pieces
         board[8][1][1] = new Piece('w', 'R', 8, 1);
         wRooks.add((Piece) board[8][1][1]);
+        pieces.add((Piece) board[8][1][1]);
         board[8][2][1] = new Piece('w', 'k', 8, 2);
         wKnights.add((Piece) board[8][2][1]);
+        pieces.add((Piece) board[8][2][1]);
         board[8][3][1] = new Piece('w', 'B', 8, 3);
         wBishops.add((Piece) board[8][3][1]);
+        pieces.add((Piece) board[8][3][1]);
         board[8][4][1] = new Piece('w', 'Q', 8, 4);
         wQueen.add((Piece) board[8][4][1]);
+        pieces.add((Piece) board[8][4][1]);
         board[8][5][1] = new Piece('w', 'K', 8, 5);
         wKing.add((Piece) board[8][5][1]);
+        pieces.add((Piece) board[8][5][1]);
         board[8][6][1] = new Piece('w', 'B', 8, 6);
         wBishops.add((Piece) board[8][6][1]);
+        pieces.add((Piece) board[8][6][1]);
         board[8][7][1] = new Piece('w', 'k', 8, 7);
         wKnights.add((Piece) board[8][7][1]);
+        pieces.add((Piece) board[8][7][1]);
         board[8][8][1] = new Piece('w', 'R', 8, 8);
         wRooks.add((Piece) board[8][8][1]);
+        pieces.add((Piece) board[8][8][1]);
         for(int i = 3; i <= 6; i++) {
             for(int j = 1; j <= n; j++) {
                 board[i][j][0] = false;
@@ -534,7 +553,129 @@ public class Board {
     }
     // 0 -> white, 1 -> black
     public Object[] mate() {
-        return new Object[]{false, 1};
+        int i, j;
+        if(ch == 1) {
+            Piece wKing = this.wKing.get(0);
+            int[] wk = new int[]{wKing.getPosition()[0], wKing.getPosition()[1]};
+            i = wk[0]; j = wk[1];
+            if(checkPosition(i - 1, j - 1)) {
+                if(this.move(i, j, new int[]{i - 1, j - 1})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            if(checkPosition(i - 1, j)) {
+                if(this.move(i, j, new int[]{i - 1, j})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            if(checkPosition(i - 1, j + 1)) {
+                if(this.move(i, j, new int[]{i - 1, j + 1})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            if(checkPosition(i + 1, j - 1)) {
+                if(this.move(i, j, new int[]{i + 1, j - 1})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            if(checkPosition(i + 1, j)) {
+                if(this.move(i, j, new int[]{i + 1, j})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            if(checkPosition(i + 1, j + 1)) {
+                if(this.move(i, j, new int[]{i + 1, j + 1})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            if(checkPosition(i, j - 1)) {
+                if(this.move(i, j, new int[]{i, j - 1})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            if(checkPosition(i, j + 1)) {
+                if(this.move(i, j, new int[]{i, j + 1})) {
+                    Move m = moves.getLast();
+                    m.undo(this.board);
+                    return new Object[]{false, 1};
+                }
+            }
+            return new Object[]{true, 0};
+        }
+        Piece bKing = this.bKing.get(0);
+        int[] bk = new int[]{bKing.getPosition()[0], bKing.getPosition()[1]};
+        i = bk[0]; j = bk[1];
+        if(checkPosition(i - 1, j - 1)) {
+            if(this.move(i, j, new int[]{i - 1, j - 1})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        if(checkPosition(i - 1, j)) {
+            if(this.move(i, j, new int[]{i - 1, j})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        if(checkPosition(i - 1, j + 1)) {
+            if(this.move(i, j, new int[]{i - 1, j + 1})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        if(checkPosition(i + 1, j - 1)) {
+            if(this.move(i, j, new int[]{i + 1, j - 1})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        if(checkPosition(i + 1, j)) {
+            if(this.move(i, j, new int[]{i + 1, j})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        if(checkPosition(i + 1, j + 1)) {
+            if(this.move(i, j, new int[]{i + 1, j + 1})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        if(checkPosition(i, j - 1)) {
+            if(this.move(i, j, new int[]{i, j - 1})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        if(checkPosition(i, j + 1)) {
+            if(this.move(i, j, new int[]{i, j + 1})) {
+                Move m = moves.getLast();
+                m.undo(this.board);
+                return new Object[]{false, 1};
+            }
+        }
+        return new Object[]{true, 1};
     }
     // 0 -> draw, 2 -> white, 3 -> black, 1 -> the game continues
     public int gameState() {
