@@ -5,7 +5,8 @@ import java.util.List;
 public class Board {
     private Object[][][] board;
     private List<Piece> pieces, wKnights, bKnights, wKing, bKing, wBishops, bBishops, wQueen, bQueen, wRooks, bRooks, wPawns, bPawns;
-    public List<Move> moves;
+    private List<Move> moves;
+    private List<Object[]> availableMoves;
     // 0 -> there is no check, 1 -> the white king is under attack, 2 -> the black king is under attack
     private int ch = 0;
     final String RESET = "\u001B[0m";
@@ -15,6 +16,7 @@ public class Board {
     final String WHITE_BACKGROUND = "\u001B[47m";
     private final int n = 8;
     Board() {
+        availableMoves = new ArrayList<>();
         pieces = new ArrayList<>();
         moves = new ArrayList<>();
         wKnights = new ArrayList<>();
@@ -138,6 +140,325 @@ public class Board {
             System.out.print(i + " ");
         }
         System.out.println();
+    }
+    // check moves of a pawn
+    public void pawnMoves(Piece p) {
+        char c = p.getColor();
+        int i = p.getPosition()[0], j = p.getPosition()[1];
+        if(c == 'w') {
+            if(i == 7) {
+                if(!((Boolean) board[i - 1][j][0])) availableMoves.add(new Object[]{p, new int[]{i - 1, j}});
+                if(!((Boolean) board[i - 2][j][0])) availableMoves.add(new Object[]{p, new int[]{i - 2, j}});
+            } else {
+                if(!((Boolean) board[i - 1][j][0])) availableMoves.add(new Object[]{p, new int[]{i - 1, j}});
+            }
+            if(checkPosition(i - 1, j - 1)) {
+                if((Boolean) board[i - 1][j - 1][0]) {
+                    Piece u = (Piece) board[i - 1][j - 1][1];
+                    if(u.getColor() == 'b') availableMoves.add(new Object[]{p, new int[]{i - 1, j - 1}});
+                }
+            }
+            if(checkPosition(i - 1, j + 1)) {
+                if((Boolean) board[i - 1][j + 1][0]) {
+                    Piece u = (Piece) board[i - 1][j + 1][1];
+                    if(u.getColor() == 'b') availableMoves.add(new Object[]{p, new int[]{i - 1, j + 1}});
+                }
+            }
+        } else {
+            if(i == 2) {
+                if(!((Boolean) board[i + 1][j][0])) availableMoves.add(new Object[]{p, new int[]{i + 1, j}});
+                if(!((Boolean) board[i + 2][j][0])) availableMoves.add(new Object[]{p, new int[]{i + 2, j}});
+            } else {
+                if(!((Boolean) board[i + 1][j][0])) availableMoves.add(new Object[]{p, new int[]{i + 1, j}});
+            }
+            if(checkPosition(i + 1, j - 1)) {
+                if((Boolean) board[i + 1][j - 1][0]) {
+                    Piece u = (Piece) board[i + 1][j - 1][1];
+                    if(u.getColor() == 'b') availableMoves.add(new Object[]{p, new int[]{i + 1, j - 1}});
+                }
+            }
+            if(checkPosition(i + 1, j + 1)) {
+                if((Boolean) board[i + 1][j + 1][0]) {
+                    Piece u = (Piece) board[i + 1][j + 1][1];
+                    if(u.getColor() == 'b') availableMoves.add(new Object[]{p, new int[]{i + 1, j + 1}});
+                }
+            }
+        }
+    }
+    // check moves of a knight
+    public void knightMoves(Piece p) {
+        char c = p.getColor();
+        int i = p.getPosition()[0], j = p.getPosition()[1];
+        if(checkPosition(i, j - 2)) {
+            if(checkPosition(i - 1, j - 2)) {
+                if((Boolean) board[i - 1][j - 2][0]) {
+                    Piece u = (Piece) board[i - 1][j - 2][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i - 1, j - 2}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i - 1, j - 2}});
+                }
+            }
+            if(checkPosition(i + 1, j - 2)) {
+                if((Boolean) board[i + 1][j - 2][0]) {
+                    Piece u = (Piece) board[i + 1][j - 2][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i + 1, j - 2}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i + 1, j - 2}});
+                }
+            }
+        }
+        if(checkPosition(i, j + 2)) {
+            if(checkPosition(i - 1, j + 2)) {
+                if((Boolean) board[i - 1][j + 2][0]) {
+                    Piece u = (Piece) board[i - 1][j + 2][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i - 1, j + 2}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i - 1, j + 2}});
+                }
+            }
+            if(checkPosition(i + 1, j + 2)) {
+                if((Boolean) board[i + 1][j + 2][0]) {
+                    Piece u = (Piece) board[i + 1][j + 2][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i + 1, j + 2}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i + 1, j + 2}});
+                }
+            }
+        }
+        if(checkPosition(i - 2, j)) {
+            if(checkPosition(i - 2, j - 1)) {
+                if((Boolean) board[i - 2][j - 1][0]) {
+                    Piece u = (Piece) board[i - 2][j - 1][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i - 2, j - 1}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i - 2, j - 1}});
+                }
+            }
+            if(checkPosition(i - 2, j + 1)) {
+                if((Boolean) board[i - 2][j + 1][0]) {
+                    Piece u = (Piece) board[i - 2][j + 1][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i - 2, j + 1}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i - 2, j + 1}});
+                }
+            }
+        }
+        if(checkPosition(i + 2, j)) {
+            if(checkPosition(i + 2, j - 1)) {
+                if((Boolean) board[i + 2][j - 1][0]) {
+                    Piece u = (Piece) board[i + 2][j - 1][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i + 2, j - 1}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i + 2, j - 1}});
+                }
+            }
+            if(checkPosition(i + 2, j + 1)) {
+                if((Boolean) board[i + 2][j + 1][0]) {
+                    Piece u = (Piece) board[i + 2][j + 1][1];
+                    if(u.getColor() != c) {
+                        availableMoves.add(new Object[]{p, new int[]{i + 2, j + 1}});
+                    }
+                } else {
+                    availableMoves.add(new Object[]{p, new int[]{i + 2, j + 1}});
+                }
+            }
+        }
+    }
+    // check moves of a bishop
+    public void bishopMoves(Piece p) {
+        char c = p.getColor();
+        int i = p.getPosition()[0], j = p.getPosition()[1];
+        int l = i - 1, r = j - 1;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            l--; r--;
+        }
+        l = i - 1; r = j + 1;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            l--; r++;
+        }
+        l = i + 1; r = j + 1;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            l++; r++;
+        }
+        l = i + 1; r = j - 1;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            l++; r--;
+        }
+    }
+    // check moves of a rook
+    public void rookMoves(Piece p) {
+        char c = p.getColor();
+        int i = p.getPosition()[0], j = p.getPosition()[1];
+        int l = i, r = j - 1;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            r--;
+        }
+        r = j + 1;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            r++;
+        }
+        l = i - 1; r = j;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            l--;
+        }
+        l = i + 1;
+        while(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+                break;
+            }
+            availableMoves.add(new Object[]{p, new int[]{l, r}});
+            l++;
+        }
+    }
+    // check moves of a queen
+    public void queenMoves(Piece p) {
+        rookMoves(p);
+        bishopMoves(p);
+    }
+    // check moves of a king
+    public void kingMoves(Piece p) {
+        char c = p.getColor();
+        int i = p.getPosition()[0], j = p.getPosition()[1];
+        int l = i - 1, r = j - 1;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+        l = i - 1; r = j + 1;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+        l = i; r = j + 1;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+        l = i; r = j - 1;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+        l = i + 1; r = j + 1;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+        l = i + 1; r = j - 1;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+        l = i - 1; r = j;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+        l = i + 1;
+        if(checkPosition(l, r)) {
+            if((Boolean) board[l][r][0]) {
+                Piece u = (Piece) board[l][r][1];
+                if(u.getColor() != c) availableMoves.add(new Object[]{p, new int[]{l, r}});
+            } else availableMoves.add(new Object[]{p, new int[]{l, r}});
+        }
+    }
+    // check all the available moves
+    public void allMoves() {
+        availableMoves = new ArrayList<>();
+        for(Piece u: pieces) {
+            if(u.isDead()) continue;
+            switch(u.getName()) {
+                case 'P':
+                    pawnMoves(u);
+                    break;
+                case 'R':
+                    rookMoves(u);
+                    break;
+                case 'k':
+                    knightMoves(u);
+                    break;
+                case 'B':
+                    bishopMoves(u);
+                    break;
+                case 'Q':
+                    queenMoves(u);
+                    break;
+                default:
+                    kingMoves(u);
+            }
+        }
     }
     public boolean checkPosition(int i, int j) {
         return (i > 0 && i < 9 && j < 9 && j > 0);
@@ -462,8 +783,6 @@ public class Board {
         if(!((Boolean) board[i][j][0])) return false;
         Piece p = (Piece) board[i][j][1];
         if(i > 8 || i < 1 || j > 8 || j < 1) return false;
-        if(ch == 1 && (p.getColor() == 'b' || p.getName() != 'K')) return false;
-        if(ch == 2 && (p.getColor() == 'w' || p.getName() != 'K')) return false;
         return p.getColor() == (turn == 0 ? 'w' : 'b');
     }
     // check if the move is ok
@@ -549,142 +868,102 @@ public class Board {
         }
     }
     public boolean staleMate() {
-        return false;
+        return availableMoves.isEmpty();
     }
     // 0 -> white, 1 -> black
     public Object[] mate() {
-        int i, j;
-        if(ch == 1) {
-            Piece wKing = this.wKing.get(0);
-            int[] wk = new int[]{wKing.getPosition()[0], wKing.getPosition()[1]};
-            i = wk[0]; j = wk[1];
-            if(checkPosition(i - 1, j - 1)) {
-                if(this.move(i, j, new int[]{i - 1, j - 1})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
+            boolean ok = true;
+        for(Object[] o: availableMoves) {
+            Piece p = (Piece) o[0];
+            int[] a = (int[]) o[1];
+            Move m = new Move(p, a[0], a[1]);
+            if(ch == 1) {
+                if(p.getColor() != 'w') continue;
+                switch(p.getName()) {
+                    case 'P':
+                        if(m.pawn(this.board)) {
+                            if(!checkWhite()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'B':
+                        if(m.bishop(this.board)) {
+                            if(!checkWhite()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'R':
+                        if(m.rook(this.board)) {
+                            if(!checkWhite()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'k':
+                        if(m.knight(this.board)) {
+                            if(!checkWhite()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'Q':
+                        if(m.queen(this.board)) {
+                            if(!checkWhite()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'K':
+                        if(m.king(this.board)) {
+                            if(!checkWhite()) ok = false;
+                            m.undo(this.board);
+                        }
+                }
+            } else {
+                if(p.getColor() != 'b') continue;
+                switch(p.getName()) {
+                    case 'P':
+                        if(m.pawn(this.board)) {
+                            if(!checkBlack()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'B':
+                        if(m.bishop(this.board)) {
+                            if(!checkBlack()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'R':
+                        if(m.rook(this.board)) {
+                            if(!checkBlack()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'k':
+                        if(m.knight(this.board)) {
+                            if(!checkBlack()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'Q':
+                        if(m.queen(this.board)) {
+                            if(!checkBlack()) ok = false;
+                            m.undo(this.board);
+                        }
+                    case 'K':
+                        if(m.king(this.board)) {
+                            if(!checkBlack()) ok = false;
+                            m.undo(this.board);
+                        }
                 }
             }
-            if(checkPosition(i - 1, j)) {
-                if(this.move(i, j, new int[]{i - 1, j})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
-                }
-            }
-            if(checkPosition(i - 1, j + 1)) {
-                if(this.move(i, j, new int[]{i - 1, j + 1})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
-                }
-            }
-            if(checkPosition(i + 1, j - 1)) {
-                if(this.move(i, j, new int[]{i + 1, j - 1})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
-                }
-            }
-            if(checkPosition(i + 1, j)) {
-                if(this.move(i, j, new int[]{i + 1, j})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
-                }
-            }
-            if(checkPosition(i + 1, j + 1)) {
-                if(this.move(i, j, new int[]{i + 1, j + 1})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
-                }
-            }
-            if(checkPosition(i, j - 1)) {
-                if(this.move(i, j, new int[]{i, j - 1})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
-                }
-            }
-            if(checkPosition(i, j + 1)) {
-                if(this.move(i, j, new int[]{i, j + 1})) {
-                    Move m = moves.getLast();
-                    m.undo(this.board);
-                    return new Object[]{false, 1};
-                }
-            }
-            return new Object[]{true, 0};
         }
-        Piece bKing = this.bKing.get(0);
-        int[] bk = new int[]{bKing.getPosition()[0], bKing.getPosition()[1]};
-        i = bk[0]; j = bk[1];
-        if(checkPosition(i - 1, j - 1)) {
-            if(this.move(i, j, new int[]{i - 1, j - 1})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        if(checkPosition(i - 1, j)) {
-            if(this.move(i, j, new int[]{i - 1, j})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        if(checkPosition(i - 1, j + 1)) {
-            if(this.move(i, j, new int[]{i - 1, j + 1})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        if(checkPosition(i + 1, j - 1)) {
-            if(this.move(i, j, new int[]{i + 1, j - 1})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        if(checkPosition(i + 1, j)) {
-            if(this.move(i, j, new int[]{i + 1, j})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        if(checkPosition(i + 1, j + 1)) {
-            if(this.move(i, j, new int[]{i + 1, j + 1})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        if(checkPosition(i, j - 1)) {
-            if(this.move(i, j, new int[]{i, j - 1})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        if(checkPosition(i, j + 1)) {
-            if(this.move(i, j, new int[]{i, j + 1})) {
-                Move m = moves.getLast();
-                m.undo(this.board);
-                return new Object[]{false, 1};
-            }
-        }
-        return new Object[]{true, 1};
+        return new Object[]{ok, (ch + 1 == 2 ? 3 : 2)};
     }
-    // 0 -> draw, 2 -> white, 3 -> black, 1 -> the game continues
+    // 0 -> draw, 2 -> white wins, 3 -> black wins, 1 -> the game continues
     public int gameState() {
         if(ch == 0 && staleMate()) return 0;
         if(ch != 0) {
             Object[] a = mate();
-            if((Boolean) a[0]) return ((Integer) a[1] == 0 ? 2 : 3);
+            if((Boolean) a[0]) return (Integer) a[1];
         }
         return 1;
+    }
+    public void printMoves() {
+        for(Object[] o: availableMoves) {
+            Piece p = (Piece) o[0];
+            int[] a = (int[]) o[1];
+            System.out.println(p.getPosition()[0] + " " + p.getPosition()[1] + " " + a[0] + " " + a[1]);
+        }
     }
     public int getCh() {
         return ch;

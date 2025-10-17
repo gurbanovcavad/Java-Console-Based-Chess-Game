@@ -8,6 +8,8 @@ public class Main {
         int s = 1, turn = 0;
         while(s == 1) {
             b.print();
+            b.allMoves();
+//            b.printMoves();
             if(turn == 0) {
                 System.out.println("White's turn: ");
                 turn = 1;
